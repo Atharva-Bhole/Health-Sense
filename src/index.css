@@ -1,0 +1,72 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Poppins:wght@500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Manrope", sans-serif;
+  background: radial-gradient(circle at 10% 5%, #173444 0%, #09131d 38%, #050a10 100%);
+}
+
+.dashboard-bg {
+  background-image:
+    radial-gradient(circle at 88% 14%, rgba(23, 195, 178, 0.15), transparent 30%),
+    radial-gradient(circle at 10% 90%, rgba(255, 77, 109, 0.14), transparent 40%),
+    linear-gradient(145deg, rgba(8, 25, 36, 0.9), rgba(3, 11, 18, 0.92));
+}
+
+.ecg-lines {
+  position: relative;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(
+      to right,
+      rgba(98, 156, 194, 0.25) 0,
+      rgba(98, 156, 194, 0.25) 2px,
+      transparent 2px,
+      transparent 8px
+    ),
+    linear-gradient(to top, rgba(95, 143, 176, 0.2), transparent 55%);
+}
+
+.ecg-lines::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    transparent 8%,
+    #49d8ca 13%,
+    transparent 15%,
+    transparent 29%,
+    #49d8ca 31%,
+    transparent 33%,
+    transparent 52%,
+    #49d8ca 57%,
+    transparent 60%,
+    transparent 74%,
+    #49d8ca 78%,
+    transparent 82%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: scan 2.8s linear infinite;
+  opacity: 0.8;
+}
+
+@keyframes scan {
+  to {
+    transform: translateX(100%);
+  }
+}

@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>FEATURES.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="smart-health-checkup---feature-document">Smart Health Checkup - Feature Document</h1>
+<p>This document captures everything implemented so far in the project.</p>
+<h2 id="1-end-to-end-system">1. End-to-End System</h2>
+<p>The project now runs as a full stack setup:</p>
+<ul>
+<li>FastAPI backend for device ingestion, storage, analytics, model prediction, and alerts</li>
+<li>React + Vite frontend dashboard for live monitoring and controls</li>
+<li>MongoDB persistence (with in-memory fallback when Mongo is unavailable)</li>
+</ul>
+<hr>
+<h2 id="2-backend-features">2. Backend Features</h2>
+<h3 id="21-device-ingestion-esp32-over-usb">2.1 Device Ingestion (ESP32 over USB)</h3>
+<ul>
+<li>Reads real-time CSV data coming from ESP32 over serial</li>
+<li>Expected CSV format:
+<ul>
+<li>timestamp_ms,ecg_raw,leads_off,ir,red,bpm,temp_c</li>
+</ul>
+</li>
+<li>Serial controls available via API:
+<ul>
+<li>connect</li>
+<li>disconnect</li>
+<li>mock mode (for demo/testing without hardware)</li>
+</ul>
+</li>
+<li>Port discovery endpoint included</li>
+</ul>
+<h3 id="22-live-stream">2.2 Live Stream</h3>
+<ul>
+<li>Server-Sent Events (SSE) endpoint streams live updates to frontend</li>
+<li>Frontend receives latest snapshot without page refresh</li>
+</ul>
+<h3 id="23-data-storage">2.3 Data Storage</h3>
+<ul>
+<li>Readings are persisted to MongoDB when MONGODB_URI is configured</li>
+<li>Repository supports queue-based async writes</li>
+<li>App still works if Mongo is not available (in-memory data path)</li>
+</ul>
+<h3 id="24-analytics">2.4 Analytics</h3>
+<p>Per-user analytics are computed and exposed through API:</p>
+<ul>
+<li>sample count and duration</li>
+<li>BPM average/min/max</li>
+<li>temperature average/min/max</li>
+<li>lead-off rate</li>
+<li>ECG/IR/RED means</li>
+<li>health score and status</li>
+</ul>
+<h3 id="25-aggregation">2.5 Aggregation</h3>
+<p>Aggregation service added for trend views:</p>
+<ul>
+<li>daily buckets (week view)</li>
+<li>hourly buckets (real-time trend view)</li>
+<li>latest aggregation bucket summary</li>
+</ul>
+<h3 id="26-ml-model">2.6 ML Model</h3>
+<ul>
+<li>Isolation Forest model support for anomaly detection</li>
+<li>Heuristic fallback when data is insufficient or model is unavailable</li>
+<li>Training trigger and status endpoints implemented</li>
+<li>Prediction endpoint available for latest reading</li>
+<li>Background training flow fixed to avoid scheduling deadlocks</li>
+<li>Auto-train kick when enough data exists and model is still untrained</li>
+</ul>
+<h3 id="27-emergency-email-alert-manual-trigger">2.7 Emergency Email Alert (Manual Trigger)</h3>
+<p>Manual emergency alert feature is now connected end-to-end:</p>
+<ul>
+<li>Frontend emergency button calls backend endpoint</li>
+<li>Backend sends email through Gmail SMTP using env credentials</li>
+<li>Includes user ID, reason, latest vitals, and analytics snapshot in email body</li>
+</ul>
+<p>Required env:</p>
+<ul>
+<li>ALERT_GMAIL_EMAIL</li>
+<li>ALERT_GMAIL_APP_PASSWORD</li>
+<li>ALERT_TO_EMAIL</li>
+</ul>
+<h3 id="28-automated-warning-email-continuous-anomaly">2.8 Automated Warning Email (Continuous Anomaly)</h3>
+<p>Automated warning service added:</p>
+<ul>
+<li>Detects continuous anomaly streaks from model prediction flow</li>
+<li>Sends warning email when anomaly stays active for more than configured duration</li>
+<li>Default threshold: 35 seconds</li>
+<li>Sends once per anomaly episode (spam-safe)</li>
+<li>Resets when anomaly clears</li>
+</ul>
+<p>Required/additional env:</p>
+<ul>
+<li>WARNING_TO_EMAIL (optional fallback to ALERT_TO_EMAIL)</li>
+<li>ANOMALY_WARNING_SECONDS (default 35)</li>
+</ul>
+<hr>
+<h2 id="3-frontend-features">3. Frontend Features</h2>
+<h3 id="31-live-dashboard">3.1 Live Dashboard</h3>
+<p>Dashboard now shows live health monitoring data from backend:</p>
+<ul>
+<li>current connection status</li>
+<li>latest heart rate, temperature, ECG, IR values</li>
+<li>waveform cards (ECG and IR trend)</li>
+<li>model mode and risk score</li>
+<li>user analytics cards</li>
+<li>weekly and hourly aggregation sections</li>
+<li>stream activity and available serial ports</li>
+</ul>
+<h3 id="32-device-controls">3.2 Device Controls</h3>
+<p>From the UI, user can:</p>
+<ul>
+<li>select serial port</li>
+<li>set baud rate</li>
+<li>open serial connection</li>
+<li>disconnect device</li>
+<li>switch to demo/mock mode</li>
+</ul>
+<h3 id="33-emergency-controls">3.3 Emergency Controls</h3>
+<p>Emergency panel includes:</p>
+<ul>
+<li>Send Emergency Alert button (now connected to backend email API)</li>
+<li>status text area that shows alert email result or failure reason</li>
+</ul>
+<h3 id="34-theme-update">3.4 Theme Update</h3>
+<p>UI palette was converted to a cleaner, professional light style while keeping the same component structure.</p>
+<hr>
+<h2 id="4-testing-and-simulation">4. Testing and Simulation</h2>
+<h3 id="41-testing-ingest-apis">4.1 Testing Ingest APIs</h3>
+<p>Testing routes were added to ingest synthetic readings:</p>
+<ul>
+<li>single reading ingest</li>
+<li>bulk ingest</li>
+</ul>
+<p>These feed persistence + model + dashboard flow for end-to-end testing.</p>
+<h3 id="42-esp32-simulator-script">4.2 ESP32 Simulator Script</h3>
+<p>Python simulator script added for realistic data generation:</p>
+<ul>
+<li>backfill mode</li>
+<li>live mode</li>
+<li>hybrid mode</li>
+</ul>
+<p>It can populate historical data and then stream live samples so dashboard and MongoDB behavior can be validated quickly.</p>
+<hr>
+<h2 id="5-project-structure-refactored">5. Project Structure (Refactored)</h2>
+<p>Backend is now organized for readability and maintenance:</p>
+<ul>
+<li>backend/models</li>
+<li>backend/routers</li>
+<li>backend/services</li>
+<li>backend/deps</li>
+</ul>
+<p>This keeps schemas, API routes, and business logic separate.</p>
+<hr>
+<h2 id="6-main-api-coverage">6. Main API Coverage</h2>
+<p>Implemented API includes:</p>
+<ul>
+<li>health/status/latest/history</li>
+<li>ports/connect/disconnect/mock</li>
+<li>live stream (SSE)</li>
+<li>analytics and aggregation</li>
+<li>model status/latest/train</li>
+<li>dashboard summary</li>
+<li>testing ingest routes</li>
+<li>manual emergency alert email route</li>
+</ul>
+<hr>
+<h2 id="7-environment-variables-summary">7. Environment Variables Summary</h2>
+<p>Core:</p>
+<ul>
+<li>MONGODB_URI</li>
+<li>MONGODB_DB</li>
+<li>DEFAULT_USER_ID</li>
+<li>SERIAL_PORT (optional)</li>
+<li>SERIAL_BAUD_RATE (optional)</li>
+</ul>
+<p>Alerts:</p>
+<ul>
+<li>ALERT_GMAIL_EMAIL</li>
+<li>ALERT_GMAIL_APP_PASSWORD</li>
+<li>ALERT_TO_EMAIL</li>
+<li>WARNING_TO_EMAIL</li>
+<li>ANOMALY_WARNING_SECONDS</li>
+</ul>
+<hr>
+<h2 id="8-current-state">8. Current State</h2>
+<p>What is already working:</p>
+<ul>
+<li>real-time ingestion and dashboard updates</li>
+<li>MongoDB persistence path</li>
+<li>analytics and aggregation</li>
+<li>model training and prediction flow</li>
+<li>manual emergency email trigger</li>
+<li>automated anomaly-duration warning email</li>
+</ul>
+<p>The remaining runtime dependency is correct environment setup for Gmail credentials and backend process startup.</p>
+
+</body>
+</html>

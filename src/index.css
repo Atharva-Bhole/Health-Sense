@@ -1,72 +1,102 @@
-@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Poppins:wght@500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap");
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
+  --teal: #0ea5a4;
+  --rose: #e11d48;
+  --violet: #6366f1;
+  --amber: #d97706;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
-  font-family: "Manrope", sans-serif;
-  background: radial-gradient(circle at 10% 5%, #173444 0%, #09131d 38%, #050a10 100%);
+  min-height: 100vh;
+  font-family: "JetBrains Mono", monospace;
+  color: #0f172a;
+  background: radial-gradient(circle at 10% 0%, #eff6ff 0%, #f8fafc 45%, #eef2ff 100%);
 }
 
-.dashboard-bg {
-  background-image:
-    radial-gradient(circle at 88% 14%, rgba(23, 195, 178, 0.15), transparent 30%),
-    radial-gradient(circle at 10% 90%, rgba(255, 77, 109, 0.14), transparent 40%),
-    linear-gradient(145deg, rgba(8, 25, 36, 0.9), rgba(3, 11, 18, 0.92));
+button, input {
+  font: inherit;
 }
 
-.ecg-lines {
-  position: relative;
-  overflow: hidden;
-  background:
-    repeating-linear-gradient(
-      to right,
-      rgba(98, 156, 194, 0.25) 0,
-      rgba(98, 156, 194, 0.25) 2px,
-      transparent 2px,
-      transparent 8px
-    ),
-    linear-gradient(to top, rgba(95, 143, 176, 0.2), transparent 55%);
+::selection {
+  background: rgba(14, 165, 164, 0.22);
+  color: #ffffff;
 }
-
-.ecg-lines::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    transparent 8%,
-    #49d8ca 13%,
-    transparent 15%,
-    transparent 29%,
-    #49d8ca 31%,
-    transparent 33%,
-    transparent 52%,
-    #49d8ca 57%,
-    transparent 60%,
-    transparent 74%,
-    #49d8ca 78%,
-    transparent 82%,
-    transparent 100%
-  );
-  transform: translateX(-100%);
-  animation: scan 2.8s linear infinite;
-  opacity: 0.8;
+::-webkit-scrollbar {
+  width: 4px;
 }
-
-@keyframes scan {
-  to {
-    transform: translateX(100%);
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(71, 85, 105, 0.35);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(71, 85, 105, 0.5);
+}
+.font-display {
+  font-family: "Outfit", sans-serif;
+}
+.font-mono {
+  font-family: "JetBrains Mono", monospace;
+}
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
   }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+main > div > * {
+  animation: riseIn 0.4s ease both;
+}
+
+main > div > *:nth-child(1) { animation-delay: 0ms; }
+main > div > *:nth-child(2) { animation-delay: 60ms; }
+main > div > *:nth-child(3) { animation-delay: 120ms; }
+main > div > *:nth-child(4) { animation-delay: 180ms; }
+main > div > *:nth-child(5) { animation-delay: 240ms; }
+main > div > *:nth-child(6) { animation-delay: 300ms; }
+main > div > *:nth-child(7) { animation-delay: 360ms; }
+main > div > *:nth-child(8) { animation-delay: 420ms; }
+@keyframes pulseSoft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.animate-pulseSoft {
+  animation: pulseSoft 2s ease-in-out infinite;
+}
+input:focus-visible {
+  outline: none;
+}
+button:active {
+  transform: scale(0.97);
+}
+.card-hover:hover {
+  box-shadow:
+    0 0 0 1px rgba(14, 165, 164, 0.18),
+    0 8px 32px rgba(15, 23, 42, 0.12);
+}
+.prose {
+  color: #334155;
 }

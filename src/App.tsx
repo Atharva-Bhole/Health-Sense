@@ -630,6 +630,24 @@ function App() {
     }
   };
 
+  const handleRefreshPorts = async () => {
+    setErrorMessage(null);
+    try {
+      const response = await fetch(`${apiBase}/api/ports`);
+      if (!response.ok) throw new Error("Unable to fetch serial ports.");
+      const data = (await response.json()) as { ports: PortInfo[] };
+      setPorts(data.ports);
+      setSelectedPort((current) => current || data.ports[0]?.device || "");
+      setConnectionMessage(
+        data.ports.length > 0
+          ? `Detected ${data.ports.length} serial port${data.ports.length > 1 ? "s" : ""}`
+          : "No serial ports detected. Plug in the device and refresh."
+      );
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "Unable to fetch serial ports.");
+    }
+  };
+
   const handleMock = async () => {
     setErrorMessage(null);
     try {
@@ -869,6 +887,32 @@ function App() {
                   <datalist id="serial-ports">
                     {ports.map((p) => <option key={p.device} value={p.device}>{p.description}</option>)}
                   </datalist>
+                </div>
+                <div className="mt-2 flex items-center gap-2">
+                  <button
+                    onClick={handleRefreshPorts}
+                    type="button"
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-[11px] font-semibold text-slate-700 transition hover:border-cyan-300 hover:text-cyan-700"
+                  >
+                    Refresh Ports
+                  </button>
+                  <span className="font-mono text-[11px] text-slate-500">
+                    {ports.length > 0 ? `${ports.length} detected` : "No ports detected"}
+                  </span>
+                </div>
+                <div className="mt-2 max-h-20 overflow-auto rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-[11px] text-slate-600">
+                  {ports.length > 0 ? (
+                    <ul className="space-y-1">
+                      {ports.map((p) => (
+                        <li key={p.device}>
+                          <span className="font-semibold text-slate-800">{p.device}</span>
+                          <span className="text-slate-500"> - {p.description || "Unknown device"}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p>No serial devices listed by backend.</p>
+                  )}
                 </div>
               </label>
               <label className="block">

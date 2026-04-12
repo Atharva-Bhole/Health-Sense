@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { jsPDF } from "jspdf";
+import html2canvas from "html2canvas";
 
 type Reading = {
   timestamp_ms: number;
@@ -72,6 +74,19 @@ type EmergencyAlertResponse = {
   subject: string;
 };
 
+type ReportApiResponse = {
+  user_id?: string;
+  response?: string;
+  parsed_report?: Record<string, unknown>;
+  report_markdown?: string;
+  report_file_path?: string;
+  latest_reading?: Reading | null;
+  telemetry_summary?: {
+    sample_count?: number;
+    latest_received_at?: string | null;
+  };
+};
+
 type DashboardSummary = {
   user_id: string;
   analytics: AnalyticsSummary;
@@ -100,7 +115,7 @@ type AggregationSummary = {
   latest_bucket: AggregationBucket | null;
 };
 
-const apiBase = import.meta.env.VITE_API_URL ?? "";
+const apiBase = "http://localhost:8002";
 
 const defaultSnapshot: DeviceSnapshot = {
   connected: false,
@@ -147,6 +162,298 @@ const defaultAggregation: AggregationSummary = {
   hourly: [],
   latest_bucket: null
 };
+
+function escapeHtml(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function formatUnknown(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  return value == null ? "n/a" : JSON.stringify(value);
+}
+
+function asStringList(value: unknown): string[] {
+  return Array.isArray(value) ? value.map((item) => formatUnknown(item)) : [];
+}
+
+function buildPdfBadge(label: string, value: string, background: string, color: string): HTMLDivElement {
+  const badge = document.createElement("div");
+  badge.style.flex = "1 1 180px";
+  badge.style.minWidth = "180px";
+  badge.style.border = "1px solid #dbe4f0";
+  badge.style.borderRadius = "16px";
+  badge.style.padding = "16px 18px";
+  badge.style.background = background;
+
+  const labelEl = document.createElement("div");
+  labelEl.style.fontSize = "11px";
+  labelEl.style.textTransform = "uppercase";
+  labelEl.style.letterSpacing = "0.16em";
+  labelEl.style.color = "#64748b";
+  labelEl.textContent = label;
+
+  const valueEl = document.createElement("div");
+  valueEl.style.marginTop = "10px";
+  valueEl.style.fontSize = "20px";
+  valueEl.style.fontWeight = "800";
+  valueEl.style.color = color;
+  valueEl.textContent = value;
+
+  badge.append(labelEl, valueEl);
+  return badge;
+}
+
+function buildPdfSection(title: string): HTMLDivElement {
+  const section = document.createElement("div");
+  section.style.border = "1px solid #dbe4f0";
+  section.style.borderRadius = "16px";
+  section.style.padding = "18px";
+  section.style.background = "#fff";
+
+  const heading = document.createElement("div");
+  heading.style.fontSize = "13px";
+  heading.style.fontWeight = "800";
+  heading.style.color = "#0f172a";
+  heading.style.marginBottom = "10px";
+  heading.textContent = title;
+
+  section.appendChild(heading);
+  return section;
+}
+
+function buildPdfReportElement(data: ReportApiResponse): HTMLElement {
+  const parsed = (data.parsed_report ?? {}) as Record<string, unknown>;
+  const telemetry = data.telemetry_summary ?? {};
+  const latest = data.latest_reading ?? null;
+  const status = formatUnknown(parsed.health_status);
+  const urgency = formatUnknown(parsed.follow_up_urgency);
+  const riskScore = formatUnknown(parsed.risk_score_0_to_100);
+  const summary = formatUnknown(parsed.clinical_summary);
+  const trend = formatUnknown(parsed.trend_analysis);
+  const anomalies = parsed.anomalies_detected;
+  const insights = asStringList(parsed.key_insights);
+  const recommendations = asStringList(parsed.recommendations);
+  const notes = asStringList(parsed.data_quality_notes);
+  const root = document.createElement("div");
+  root.style.fontFamily = "Arial, Helvetica, sans-serif";
+  root.style.color = "#0f172a";
+  root.style.background = "#ffffff";
+  root.style.padding = "28px 30px";
+  root.style.width = "760px";
+  root.style.boxSizing = "border-box";
+
+  const shell = document.createElement("div");
+  shell.style.border = "1px solid #dbe4f0";
+  shell.style.borderRadius = "18px";
+  shell.style.overflow = "hidden";
+  shell.style.background = "linear-gradient(180deg, #f8fbff 0%, #ffffff 35%)";
+
+  const header = document.createElement("div");
+  header.style.padding = "24px 24px 18px";
+  header.style.background = "linear-gradient(135deg, #0f766e 0%, #155e75 100%)";
+  header.style.color = "#fff";
+
+  const eyebrow = document.createElement("div");
+  eyebrow.style.fontSize = "12px";
+  eyebrow.style.letterSpacing = "0.24em";
+  eyebrow.style.textTransform = "uppercase";
+  eyebrow.style.opacity = "0.9";
+  eyebrow.textContent = "Smart Health Checkup";
+
+  const title = document.createElement("div");
+  title.style.fontSize = "28px";
+  title.style.fontWeight = "800";
+  title.style.marginTop = "8px";
+  title.textContent = "Clinical Insight Report";
+
+  const metaRow = document.createElement("div");
+  metaRow.style.display = "flex";
+  metaRow.style.flexWrap = "wrap";
+  metaRow.style.gap = "10px";
+  metaRow.style.marginTop = "16px";
+  metaRow.style.fontSize = "12px";
+
+  const metaItems = [
+    `User: ${data.user_id ?? "single-user"}`,
+    `Samples: ${telemetry.sample_count ?? 0}`,
+    `Generated: ${new Date().toLocaleString()}`
+  ];
+  metaItems.forEach((item) => {
+    const pill = document.createElement("span");
+    pill.style.background = "rgba(255,255,255,0.14)";
+    pill.style.border = "1px solid rgba(255,255,255,0.2)";
+    pill.style.padding = "6px 10px";
+    pill.style.borderRadius = "999px";
+    pill.textContent = item;
+    metaRow.appendChild(pill);
+  });
+
+  header.append(eyebrow, title, metaRow);
+
+  const body = document.createElement("div");
+  body.style.padding = "22px 24px 26px";
+
+  const badges = document.createElement("div");
+  badges.style.display = "flex";
+  badges.style.gap = "14px";
+  badges.style.flexWrap = "wrap";
+  badges.style.marginBottom = "18px";
+  badges.append(
+    buildPdfBadge("Health Status", status, "#ecfeff", "#0f766e"),
+    buildPdfBadge("Risk Score", riskScore, "#eff6ff", "#1d4ed8"),
+    buildPdfBadge("Urgency", urgency, "#fff7ed", "#c2410c")
+  );
+
+  const cards = document.createElement("div");
+  cards.style.display = "grid";
+  cards.style.gridTemplateColumns = "1fr";
+  cards.style.gap = "14px";
+
+  const summarySection = buildPdfSection("Clinical Summary");
+  const summaryText = document.createElement("div");
+  summaryText.style.fontSize = "13px";
+  summaryText.style.lineHeight = "1.7";
+  summaryText.style.color = "#334155";
+  summaryText.textContent = summary;
+  summarySection.appendChild(summaryText);
+
+  const trendSection = buildPdfSection("Trend Analysis");
+  const trendText = document.createElement("div");
+  trendText.style.fontSize = "13px";
+  trendText.style.lineHeight = "1.7";
+  trendText.style.color = "#334155";
+  trendText.textContent = trend;
+  trendSection.appendChild(trendText);
+
+  const latestSection = buildPdfSection("Latest Vitals Snapshot");
+  const latestGrid = document.createElement("div");
+  latestGrid.style.display = "grid";
+  latestGrid.style.gridTemplateColumns = "repeat(2, 1fr)";
+  latestGrid.style.gap = "10px";
+  latestGrid.style.fontSize = "12px";
+  latestGrid.style.color = "#334155";
+  [
+    ["BPM", latest?.bpm],
+    ["Temperature", latest?.temperature_c],
+    ["ECG Raw", latest?.ecg_raw],
+    ["Leads Off", latest?.leads_off]
+  ].forEach(([label, value]) => {
+    const cell = document.createElement("div");
+    const strong = document.createElement("strong");
+    strong.textContent = `${label}:`;
+    cell.appendChild(strong);
+    cell.appendChild(document.createTextNode(` ${escapeHtml(value)}`));
+    latestGrid.appendChild(cell);
+  });
+  latestSection.appendChild(latestGrid);
+
+  const anomaliesSection = buildPdfSection("Detected Anomalies");
+  const anomaliesWrap = document.createElement("div");
+  anomaliesWrap.style.display = "grid";
+  anomaliesWrap.style.gap = "10px";
+  if (Array.isArray(anomalies) && anomalies.length > 0) {
+    anomalies.forEach((item) => {
+      const anomaly = item as Record<string, unknown>;
+      const block = document.createElement("div");
+      block.style.border = "1px solid #e2e8f0";
+      block.style.borderRadius = "14px";
+      block.style.padding = "12px 14px";
+      block.style.background = "#f8fafc";
+
+      const m = document.createElement("div");
+      m.style.fontSize = "12px";
+      m.style.fontWeight = "800";
+      m.style.color = "#0f172a";
+      m.textContent = formatUnknown(anomaly.metric);
+
+      const v = document.createElement("div");
+      v.style.fontSize = "12px";
+      v.style.color = "#0f766e";
+      v.style.marginTop = "4px";
+      v.textContent = formatUnknown(anomaly.recorded_value);
+
+      const e = document.createElement("div");
+      e.style.fontSize = "12px";
+      e.style.color = "#475569";
+      e.style.marginTop = "6px";
+      e.style.lineHeight = "1.6";
+      e.textContent = formatUnknown(anomaly.clinical_explanation);
+
+      block.append(m, v, e);
+      anomaliesWrap.appendChild(block);
+    });
+  } else {
+    const empty = document.createElement("div");
+    empty.style.fontSize = "12px";
+    empty.style.color = "#475569";
+    empty.textContent = "No significant anomalies reported.";
+    anomaliesWrap.appendChild(empty);
+  }
+  anomaliesSection.appendChild(anomaliesWrap);
+
+  const insightsSection = buildPdfSection("Key Insights");
+  const insightsList = document.createElement("ul");
+  insightsList.style.margin = "0";
+  insightsList.style.paddingLeft = "18px";
+  insightsList.style.color = "#334155";
+  insightsList.style.fontSize = "12px";
+  insightsList.style.lineHeight = "1.7";
+  (insights.length > 0 ? insights : ["No key insights reported."]).forEach((item) => {
+    const li = document.createElement("li");
+    li.textContent = item;
+    insightsList.appendChild(li);
+  });
+  insightsSection.appendChild(insightsList);
+
+  const recSection = buildPdfSection("Recommendations");
+  const recList = document.createElement("ol");
+  recList.style.margin = "0";
+  recList.style.paddingLeft = "18px";
+  recList.style.color = "#334155";
+  recList.style.fontSize = "12px";
+  recList.style.lineHeight = "1.7";
+  (recommendations.length > 0 ? recommendations : ["No recommendations reported."]).forEach((item) => {
+    const li = document.createElement("li");
+    li.textContent = item;
+    recList.appendChild(li);
+  });
+  recSection.appendChild(recList);
+
+  const notesSection = buildPdfSection("Data Quality Notes");
+  const notesList = document.createElement("ul");
+  notesList.style.margin = "0";
+  notesList.style.paddingLeft = "18px";
+  notesList.style.color = "#334155";
+  notesList.style.fontSize = "12px";
+  notesList.style.lineHeight = "1.7";
+  (notes.length > 0 ? notes : ["No explicit data quality concerns reported."]).forEach((item) => {
+    const li = document.createElement("li");
+    li.textContent = item;
+    notesList.appendChild(li);
+  });
+  notesSection.appendChild(notesList);
+
+  cards.append(
+    summarySection,
+    trendSection,
+    latestSection,
+    anomaliesSection,
+    insightsSection,
+    recSection,
+    notesSection
+  );
+
+  body.append(badges, cards);
+  shell.append(header, body);
+  root.appendChild(shell);
+  return root;
+}
 
 function formatTime(value: string | null): string {
   if (!value) return "--:--:--";
@@ -206,6 +513,9 @@ function App() {
   const [prediction, setPrediction] = useState<PredictionSummary | null>(null);
   const [emergencySending, setEmergencySending] = useState(false);
   const [emergencyStatus, setEmergencyStatus] = useState<string | null>(null);
+  const [reportExporting, setReportExporting] = useState(false);
+  const [reportPdfExporting, setReportPdfExporting] = useState(false);
+  const [reportStatus, setReportStatus] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -371,6 +681,113 @@ function App() {
       setEmergencyStatus(error instanceof Error ? error.message : "Failed to send emergency alert email.");
     } finally {
       setEmergencySending(false);
+    }
+  };
+
+  const handleExportReport = async () => {
+    setReportExporting(true);
+    setReportStatus(null);
+
+    try {
+      const response = await fetch(`${apiBase}/api/reports/get-report?user_id=single-user`);
+      if (!response.ok) {
+        const payload = (await response.json()) as { detail?: string };
+        throw new Error(payload.detail ?? "Failed to generate report.");
+      }
+
+      const data = (await response.json()) as ReportApiResponse;
+      const markdown = data.report_markdown;
+      if (!markdown || typeof markdown !== "string") {
+        throw new Error("Backend did not return report markdown.");
+      }
+
+      const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+      const filename = `clinical_report_single-user_${stamp}.md`;
+      const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+
+      const sampleCount = data.telemetry_summary?.sample_count;
+      const backendPath = data.report_file_path;
+      setReportStatus(
+        `Report exported (${sampleCount ?? 0} samples). ${backendPath ? `Server copy: ${backendPath}` : ""}`.trim()
+      );
+    } catch (error) {
+      setReportStatus(error instanceof Error ? error.message : "Failed to export report.");
+    } finally {
+      setReportExporting(false);
+    }
+  };
+
+  const fetchReportForExport = async (): Promise<ReportApiResponse> => {
+    const response = await fetch(`${apiBase}/api/reports/get-report?user_id=single-user`);
+    if (!response.ok) {
+      const payload = (await response.json()) as { detail?: string };
+      throw new Error(payload.detail ?? "Failed to generate report.");
+    }
+    return (await response.json()) as ReportApiResponse;
+  };
+
+  const handleExportReportPdf = async () => {
+    setReportPdfExporting(true);
+    setReportStatus(null);
+
+    try {
+      const data = await fetchReportForExport();
+      const doc = new jsPDF({ orientation: "p", unit: "pt", format: "a4" });
+      const container = buildPdfReportElement(data);
+      container.style.position = "fixed";
+      container.style.left = "-10000px";
+      container.style.top = "0";
+      document.body.appendChild(container);
+
+      const canvas = await html2canvas(container, {
+        scale: 1.2,
+        useCORS: true,
+        backgroundColor: "#ffffff",
+        width: container.scrollWidth,
+        height: container.scrollHeight
+      });
+
+      const imgData = canvas.toDataURL("image/png");
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const imgWidth = pageWidth - 24;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      let heightLeft = imgHeight;
+      let position = 12;
+
+      doc.addImage(imgData, "PNG", 12, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight - 24;
+
+      while (heightLeft > 0) {
+        position = heightLeft - imgHeight + 12;
+        doc.addPage();
+        doc.addImage(imgData, "PNG", 12, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight - 24;
+      }
+
+      container.remove();
+
+      const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+      const filename = `clinical_report_single-user_${stamp}.pdf`;
+      doc.save(filename);
+
+      const sampleCount = data.telemetry_summary?.sample_count;
+      const backendPath = data.report_file_path;
+      setReportStatus(
+        `PDF exported (${sampleCount ?? 0} samples). ${backendPath ? `Server copy: ${backendPath}` : ""}`.trim()
+      );
+    } catch (error) {
+      setReportStatus(error instanceof Error ? error.message : "Failed to export PDF report.");
+    } finally {
+      setReportPdfExporting(false);
     }
   };
 
@@ -783,9 +1200,28 @@ function App() {
                 >
                   {emergencySending ? "Sending Alert..." : "🚨 Send Emergency Alert"}
                 </button>
+                <button
+                  onClick={handleExportReport}
+                  disabled={reportExporting}
+                  type="button"
+                  className="rounded-xl border border-cyan-300 bg-cyan-50 px-6 py-3 font-mono text-sm font-bold text-cyan-700 transition hover:bg-cyan-100 active:scale-95 disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  {reportExporting ? "Generating Report..." : "Export Clinical Report (.md)"}
+                </button>
+                <button
+                  onClick={handleExportReportPdf}
+                  disabled={reportPdfExporting}
+                  type="button"
+                  className="rounded-xl border border-indigo-300 bg-indigo-50 px-6 py-3 font-mono text-sm font-bold text-indigo-700 transition hover:bg-indigo-100 active:scale-95 disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  {reportPdfExporting ? "Generating PDF..." : "Export Clinical Report (.pdf)"}
+                </button>
               </div>
               <p className="mt-4 font-mono text-xs text-slate-500">
                 {emergencyStatus ?? "Last test: +91 98765 43210 · Delivery Ready"}
+              </p>
+              <p className="mt-2 font-mono text-xs text-slate-500">
+                {reportStatus ?? "Generate and download the latest patient report in Markdown format"}
               </p>
             </div>
           </div>

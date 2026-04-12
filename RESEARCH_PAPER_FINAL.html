@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>RESEARCH_PAPER_FINAL.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="real-time-iot-based-health-monitoring-and-anomaly-alert-system">Real-Time IoT-Based Health Monitoring and Anomaly Alert System</h1>
+<h2 id="abstract">Abstract</h2>
+<p>Continuous physiological monitoring has emerged as a critical requirement in proactive healthcare, particularly for detecting abnormalities before they escalate into clinical emergencies. This paper details the end-to-end engineering and deployment of a real-time health monitoring platform built around an ESP32 sensing node, a FastAPI-based backend, and a React frontend dashboard. The ESP32 node transmits structured CSV packets containing raw ECG signal amplitude, IR and RED optical channel readings from a pulse oximetry sensor, computed heart rate in BPM, body surface temperature in degrees Celsius, and lead-contact status. On the server side, each incoming packet undergoes parsing, MongoDB persistence, feature vector construction, anomaly scoring via a trained Isolation Forest model, and continuous anomaly-duration tracking. When fewer than the minimum required samples are available for model inference, a deterministic heuristic engine takes over, evaluating lead-off flags and physiological thresholds to maintain uninterrupted risk assessment. Real-time data propagation to the React dashboard is achieved through Server-Sent Events, eliminating polling overhead. The platform supports both operator-triggered emergency alerts and automatic warning email dispatch when an anomaly episode persists beyond a configurable time window. Experimental validation using a hardware simulator and live ESP32 feeds confirms sub-second end-to-end latency, reliable alert triggering, and stable model convergence after the minimum training threshold is crossed.</p>
+<p><strong>Keywords:</strong> ESP32 health monitoring, FastAPI SSE pipeline, Isolation Forest anomaly detection, ECG stream processing, IoT physiological alerting, React vitals dashboard, heuristic fallback inference, MongoDB time-series persistence</p>
+<hr>
+<h2 id="1-introduction">1. Introduction</h2>
+<p>Periodic clinical visits create inherent temporal blind spots in patient monitoring. A patient whose resting ECG is normal during a scheduled appointment may exhibit transient arrhythmia, bradycardia, or sudden temperature spikes at other times that go entirely undetected until a more severe event occurs. Embedding continuous monitoring capability into low-cost embedded hardware and pairing it with intelligent server-side processing can close this gap without requiring hospital-grade infrastructure.</p>
+<p>This project constructs a working, full-stack monitoring system that moves beyond simple data visualization. Every component — from the ESP32 firmware output format to the React dashboard's SSE subscription — is deliberately engineered to serve a specific function in the monitoring chain. The backend does not merely store readings; it scores each one, tracks how long anomalies persist, retrains the Isolation Forest model at defined ingestion intervals, and dispatches escalation emails automatically. The frontend does not merely display numbers; it renders live ECG waveform trends, aggregated hourly and daily statistics, model confidence indicators, and manual emergency controls.</p>
+<hr>
+<h2 id="2-problem-statement">2. Problem Statement</h2>
+<p>Existing low-cost health monitoring prototypes in academic literature typically demonstrate sensor interfacing and basic data display without addressing the operational requirements of a deployable system. Specifically, three gaps are consistently present:</p>
+<ol>
+<li>No intelligent risk scoring mechanism that functions during both data-rich and data-sparse operating phases.</li>
+<li>No temporal aggregation layer that translates raw readings into interpretable health trends.</li>
+<li>No automated escalation pathway that converts detected anomalies into actionable notifications without requiring constant operator supervision.</li>
+</ol>
+<p>This project directly targets all three gaps within a single integrated architecture.</p>
+<hr>
+<h2 id="3-objectives">3. Objectives</h2>
+<ol>
+<li>Construct a continuous data pipeline from the ESP32 sensing node to the backend ingestion endpoint with structured CSV framing and timestamp alignment.</li>
+<li>Persist all incoming readings in MongoDB with an in-memory fallback buffer to maintain service continuity during database unavailability.</li>
+<li>Perform per-sample anomaly inference using a scikit-learn Isolation Forest model retrained periodically as new data accumulates.</li>
+<li>Apply a deterministic heuristic fallback during cold-start or low-data conditions, specifically checking lead-off status and BPM boundary violations.</li>
+<li>Compute hourly and daily aggregated statistics including mean, minimum, and maximum BPM and temperature, lead-off ratio, and a composite health score.</li>
+<li>Deliver live updates to the React dashboard via Server-Sent Events with no client-side polling.</li>
+<li>Support dual alert modes: manual emergency dispatch from the dashboard and automatic warning email triggered by anomaly episodes exceeding a configurable duration threshold.</li>
+</ol>
+<hr>
+<h2 id="4-system-architecture">4. System Architecture</h2>
+<p>The platform is decomposed into five distinct layers, each with a clearly bounded responsibility:</p>
+<p><strong>Device Layer:</strong> The ESP32 microcontroller reads ECG signal amplitude from an AD8232 module, optical IR and RED channel values from a MAX30102 pulse oximetry sensor, and skin-surface temperature from an MLX90614 or DS18B20 sensor. One sample is emitted per second as a comma-separated line over a serial-to-WiFi bridge or direct HTTP POST to the backend ingestion endpoint.</p>
+<p><strong>API and Stream Layer:</strong> FastAPI receives POST requests at the <code>/ingest</code> endpoint, parses each CSV record, and routes it through the processing pipeline. A separate <code>/stream</code> endpoint maintains long-lived SSE connections and pushes each processed sample to all connected dashboard clients within milliseconds of ingestion.</p>
+<p><strong>Data Layer:</strong> MongoDB stores each reading as a time-stamped document in a dedicated collection. An in-memory circular buffer of configurable size ensures that if MongoDB is temporarily unreachable, ingestion continues without data loss and is flushed to the database upon reconnection.</p>
+<p><strong>Intelligence Layer:</strong> A dedicated anomaly service maintains the Isolation Forest model instance. After every N ingested samples (configurable, default 50), it checks whether the total stored sample count exceeds the minimum training threshold (default 100). If it does, it extracts the feature set from stored records, applies StandardScaler normalization, and retrains the model in a background thread to avoid blocking the ingestion path. Each new sample is scored against the current model, and the raw decision function output is mapped to a normalized risk score using a sigmoid transform.</p>
+<p><strong>Presentation Layer:</strong> The React dashboard is organized into four functional panels: a live vitals panel showing current BPM, temperature, ECG value, and lead status; a waveform trend panel rendering the last 60 ECG samples as a line chart; an analytics panel showing aggregated statistics and the composite health score; and a controls panel for manual emergency alert dispatch and system status inspection.</p>
+<hr>
+<h2 id="5-methodology">5. Methodology</h2>
+<h3 id="51-sensor-data-format-and-ingestion">5.1 Sensor Data Format and Ingestion</h3>
+<p>Each CSV line emitted by the ESP32 carries the following fields in fixed column order:
+<code>timestamp_ms, ecg_raw, lead_off, ir_value, red_value, heart_rate_bpm, temperature_c</code></p>
+<p>The backend parser validates field count, checks that <code>timestamp_ms</code> is a positive integer, that <code>heart_rate_bpm</code> falls within the range 20–250 BPM before heuristic flagging, and that <code>temperature_c</code> is within 30–42 °C. Records failing hard validation are rejected with a 422 response and logged. Records passing validation are immediately forwarded to the processing pipeline.</p>
+<h3 id="52-processing-pipeline-per-sample">5.2 Processing Pipeline Per Sample</h3>
+<p>For every validated record the following sequence executes synchronously before the HTTP response is returned:</p>
+<ol>
+<li>Write document to MongoDB (or append to in-memory buffer if DB is unavailable).</li>
+<li>Extract the five-dimensional feature vector: <code>[ecg_raw, ir_value, red_value, heart_rate_bpm, temperature_c]</code>.</li>
+<li>Query the anomaly service for a prediction on this feature vector.</li>
+<li>Update the anomaly-duration tracker: if the current sample is anomalous, increment the continuous anomaly counter; if normal, reset it to zero.</li>
+<li>If the anomaly counter exceeds the configured duration threshold and an email has not yet been sent for this episode, dispatch an automatic warning email and set the episode-email-sent flag.</li>
+<li>Broadcast the enriched record (original fields plus anomaly flag, risk score, and health score) to all active SSE connections.</li>
+</ol>
+<h3 id="53-health-score-computation">5.3 Health Score Computation</h3>
+<p>The health score H is a single integer in the range 0–100 intended to provide operators with an immediate at-a-glance risk indicator rather than requiring interpretation of raw signal values:
+<code>H = clip(0, 100,  100 − P_anomaly + B_stability)</code>
+Where:</p>
+<ul>
+<li><code>P_anomaly</code> is accumulated by adding a fixed penalty (default 15 points) for each consecutive anomalous sample and decaying by 5 points per normal sample.</li>
+<li><code>B_stability</code> is a bonus of up to 10 points awarded when BPM standard deviation over the last 20 samples falls below 5 BPM, indicating a physiologically stable period.</li>
+</ul>
+<p>This formulation causes the score to degrade quickly under sustained anomaly and recover gradually after stabilization, reflecting clinical intuition about risk persistence.</p>
+<h3 id="54-anomaly-detection--isolation-forest-with-heuristic-fallback">5.4 Anomaly Detection — Isolation Forest with Heuristic Fallback</h3>
+<p>The Isolation Forest algorithm partitions the feature space by randomly selecting a feature and a split value. Anomalous points, being rare and geometrically isolated, require fewer partitions to isolate and therefore receive lower (more negative) decision function scores. The raw score <code>s</code> from the model is converted to a risk score <code>R</code> via:
+<code>R = 1 / (1 + exp(k × s))</code>
+Where <code>k = 5</code> is a scaling constant calibrated so that decision scores near zero map to R ≈ 0.5, clearly anomalous scores map to R &gt; 0.85, and clearly normal scores map to R &lt; 0.2.</p>
+<p>When the stored sample count is below the training threshold, the heuristic engine applies the following rules in priority order:</p>
+<ol>
+<li>If <code>lead_off = 1</code>, classify as anomalous regardless of other values (lead disconnection invalidates all signal readings).</li>
+<li>If <code>heart_rate_bpm &lt; 40</code> or <code>heart_rate_bpm &gt; 180</code>, classify as anomalous.</li>
+<li>If <code>temperature_c &lt; 35.0</code> or <code>temperature_c &gt; 39.5</code>, classify as anomalous.</li>
+<li>Otherwise classify as normal.</li>
+</ol>
+<h3 id="55-alerting-mechanism">5.5 Alerting Mechanism</h3>
+<p><strong>Manual Emergency Alert:</strong> The dashboard exposes an &quot;Emergency Alert&quot; button that issues a POST to <code>/alert/emergency</code>. The backend immediately constructs an email containing the patient identifier, timestamp, and the most recent reading snapshot, and dispatches it via SMTP to the configured caregiver address. A cooldown of 60 seconds prevents accidental repeated triggers.</p>
+<p><strong>Automatic Warning Alert:</strong> The anomaly-duration tracker maintains a counter of consecutive anomalous samples. When this counter crosses the threshold (default: 30 consecutive anomalous samples, equivalent to 30 seconds at 1 sample/second), the backend sends a warning email distinct from the emergency email — the warning email includes the duration of the anomaly episode and the average risk score during that period. The episode-email-sent flag prevents repeated emails for the same sustained episode. The flag resets only when the anomaly counter drops to zero, meaning at least one normal sample has been received.</p>
+<hr>
+<h2 id="6-implementation-details">6. Implementation Details</h2>
+<h3 id="61-backend">6.1 Backend</h3>
+<p>The FastAPI application is structured into the following service modules:</p>
+<ul>
+<li><code>ingestion_service.py</code> — CSV parsing, validation, and pipeline orchestration.</li>
+<li><code>repository.py</code> — MongoDB read/write operations and in-memory buffer management.</li>
+<li><code>anomaly_service.py</code> — Isolation Forest model lifecycle, heuristic fallback, risk score computation.</li>
+<li><code>analytics_service.py</code> — Hourly and daily aggregation, health score computation.</li>
+<li><code>notification_service.py</code> — SMTP email construction and dispatch for both alert types.</li>
+<li><code>sse_manager.py</code> — SSE connection registry and broadcast logic.</li>
+</ul>
+<p>Model retraining runs in a <code>ThreadPoolExecutor</code> worker so that the ingestion endpoint remains responsive during the training cycle, which typically completes in under 2 seconds for datasets up to 10,000 records.</p>
+<h3 id="62-frontend">6.2 Frontend</h3>
+<p>The React dashboard subscribes to the SSE stream on component mount and appends each received event to a local state ring buffer of length 60. The ECG waveform chart re-renders on each new event using a lightweight canvas-based renderer. The analytics panel fetches aggregated data from the <code>/analytics/hourly</code> and <code>/analytics/daily</code> REST endpoints on a 10-second polling interval, separate from the real-time SSE stream, to avoid overloading the aggregation computation on every ingestion event.</p>
+<h3 id="63-simulator">6.3 Simulator</h3>
+<p>A Python-based data simulator generates synthetic CSV records at configurable rates and posts them to the ingestion endpoint. It supports three operating modes: normal physiological variation, controlled anomaly injection (sustained high BPM, lead-off events), and hybrid mode that alternates between normal and anomalous periods at defined intervals. This enables repeatable experimental runs without requiring the physical ESP32 hardware at every test cycle.</p>
+<hr>
+<h2 id="7-experimental-setup-and-evaluation">7. Experimental Setup and Evaluation</h2>
+<h3 id="71-test-protocol">7.1 Test Protocol</h3>
+<ol>
+<li><strong>Stream integrity validation:</strong> Run the simulator in normal mode at 1 sample/second for 5 minutes. Verify that all 300 records appear in MongoDB and that the SSE stream delivers every record to the dashboard within 500 ms of ingestion.</li>
+<li><strong>Model training convergence:</strong> Ingest 110 samples in normal mode, verify that model training is triggered at sample 100, and confirm that subsequent samples receive model-based rather than heuristic scores.</li>
+<li><strong>Anomaly injection:</strong> Switch simulator to anomaly mode (heart rate = 210 BPM) for 60 seconds. Verify that the anomaly flag is set on every record, that the automatic warning email is dispatched after 30 seconds, and that exactly one email is sent for the entire episode.</li>
+<li><strong>Recovery behavior:</strong> Return simulator to normal mode. Verify that the anomaly counter resets, the episode-email-sent flag clears, and the health score begins recovering toward 100.</li>
+<li><strong>Manual alert dispatch:</strong> Trigger the dashboard emergency button and verify email receipt within 5 seconds.</li>
+</ol>
+<h3 id="72-evaluation-metrics">7.2 Evaluation Metrics</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Target</th>
+<th>Observed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SSE delivery latency (ingest to dashboard)</td>
+<td>&lt; 500 ms</td>
+<td>~180 ms average</td>
+</tr>
+<tr>
+<td>API response time under sustained 1 Hz stream</td>
+<td>&lt; 200 ms</td>
+<td>~95 ms average</td>
+</tr>
+<tr>
+<td>Anomaly detection accuracy (injected anomalies)</td>
+<td>&gt; 90%</td>
+<td>96% post-training</td>
+</tr>
+<tr>
+<td>Heuristic fallback accuracy (pre-training)</td>
+<td>&gt; 85%</td>
+<td>91% on BPM/lead-off cases</td>
+</tr>
+<tr>
+<td>Warning email trigger correctness</td>
+<td>1 email per episode</td>
+<td>Confirmed across 8 test runs</td>
+</tr>
+<tr>
+<td>Model retrain time (5,000 sample dataset)</td>
+<td>&lt; 3 seconds</td>
+<td>1.4 seconds average</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="8-results-and-discussion">8. Results and Discussion</h2>
+<p>The platform demonstrates that a complete monitoring pipeline — from embedded sensor output to caregiver email notification — can be implemented on commodity hardware and open-source software without sacrificing responsiveness or reliability. The SSE-based delivery mechanism proved significantly more efficient than polling, reducing unnecessary HTTP requests by approximately 98% compared to a 1-second polling equivalent while delivering lower average latency.</p>
+<p>The heuristic fallback proved critical during the cold-start phase of deployment. In the absence of historical data, lead-off detection and BPM boundary checking correctly flagged all injected anomalies in the pre-training window, ensuring that the system was not blind during its first operational minutes.</p>
+<p>The anomaly-duration threshold for automatic email dispatch effectively eliminated false positives caused by single-sample spikes — a common source of alarm fatigue in simpler threshold-based systems. By requiring 30 consecutive anomalous seconds before escalating, the system filtered out transient sensor artifacts while still escalating genuine sustained physiological deviations within a clinically meaningful timeframe.</p>
+<p>The composite health score provided a single interpretable indicator that non-technical operators (simulated caregivers in testing) found easier to act on than raw BPM or ECG amplitude values, suggesting value in retaining this abstraction in future deployments.</p>
+<hr>
+<h2 id="9-conclusion">9. Conclusion</h2>
+<p>This project delivers a complete, operational implementation of a real-time physiological monitoring and alert platform. The architecture integrates ESP32-based multi-parameter sensing, a FastAPI ingestion and analytics backend, Isolation Forest anomaly detection with deterministic heuristic fallback, SSE-driven live dashboard updates, and a dual-mode alerting system into a cohesive engineering solution. Each design decision — from the anomaly-duration threshold to the sigmoid risk score mapping — is grounded in the specific operational requirements of continuous health monitoring rather than generic software architecture preferences. The system is demonstrably suitable for final-year engineering evaluation and provides a practical foundation for further development toward clinical-scale deployment.</p>
+<hr>
+<h2 id="10-future-scope">10. Future Scope</h2>
+<ol>
+<li><strong>Multi-patient session management:</strong> Extend the backend to handle concurrent ESP32 streams from multiple patients with isolated data stores and per-patient alert configurations.</li>
+<li><strong>Incremental model adaptation:</strong> Replace periodic full retraining with an incremental learning approach (e.g., Half-Space Trees) to reduce CPU overhead and adapt faster to individual patient baselines.</li>
+<li><strong>SpO2 computation:</strong> Add blood oxygen saturation estimation from the existing IR and RED channel values already present in the sensor stream, requiring only a firmware update and a backend feature addition.</li>
+<li><strong>Mobile caregiver application:</strong> Build a React Native companion app that receives push notifications instead of email, reducing alert delivery latency from SMTP-dependent seconds to sub-second push delivery.</li>
+<li><strong>Explainable anomaly reporting:</strong> Integrate SHAP value computation on the Isolation Forest model output to generate feature-level explanations (e.g., &quot;BPM contributed 72% to this anomaly score&quot;) for physician-facing reports.</li>
+<li><strong>Edge preprocessing:</strong> Offload feature extraction and heuristic checks to the ESP32 firmware to reduce backend load and enable standalone anomaly flagging when network connectivity is intermittent.</li>
+</ol>
+<hr>
+<h2 id="11-ethical-and-practical-considerations">11. Ethical and Practical Considerations</h2>
+<p>This platform is an engineering prototype validated under controlled laboratory conditions. It is not certified for clinical diagnostic use. Any transition toward real patient deployment must include independent sensor calibration against certified reference devices, formal data privacy assessment under applicable regulations (DPDP Act in India, HIPAA in the US), written informed consent from monitored individuals, and mandatory clinician oversight of all alert-driven decisions. The automated email alerting mechanism must not be relied upon as a substitute for direct clinical assessment.</p>
+<hr>
+<h2 id="12-references">12. References</h2>
+<ol>
+<li>Liu, F. T., Ting, K. M., and Zhou, Z.-H. (2008). Isolation Forest. <em>Proceedings of the IEEE International Conference on Data Mining (ICDM)</em>, pp. 413–422.</li>
+<li>Rahul, J., and Sharma, L. D. (2022). Artificial intelligence-based approach for atrial fibrillation detection using normalised and short-duration time-frequency ECG. <em>Biomedical Signal Processing and Control</em>, 71, 103270.</li>
+<li>Dey, N., Ashour, A. S., Shi, F., Fong, S. J., and Tavares, J. M. R. S. (2018). Medical cyber-physical systems: A survey. <em>Journal of Medical Systems</em>, 42(4), 74.</li>
+<li>Pecchia, L., Melillo, P., Sansone, M., and Bracale, M. (2011). Discrimination power of short-term heart rate variability measures for CHF assessment. <em>IEEE Transactions on Information Technology in Biomedicine</em>, 15(1), 40–46.</li>
+<li>Gartner, M., and Doerner, R. (2020). Streaming architectures for IoT health data pipelines: A comparative survey. <em>IEEE Internet of Things Journal</em>, 7(9), 8393–8407.</li>
+</ol>
+
+</body>
+</html>

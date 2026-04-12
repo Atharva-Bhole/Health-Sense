@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import threading
 import time
 from collections import defaultdict, deque
@@ -12,12 +13,30 @@ try:
 except Exception:
     MongoClient = None
 
+try:
+    from bson import ObjectId
+except Exception:
+    ObjectId = None
+
 
 Reading = dict[str, Any]
+logger = logging.getLogger(__name__)
 
 
 def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def _json_safe(value: Any) -> Any:
+    if ObjectId is not None and isinstance(value, ObjectId):
+        return str(value)
+    if isinstance(value, dict):
+        return {str(k): _json_safe(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_json_safe(item) for item in value]
+    if isinstance(value, tuple):
+        return [_json_safe(item) for item in value]
+    return value
 
 
 class ReadingRepository:
@@ -39,14 +58,16 @@ class ReadingRepository:
                 self._collection = client[db_name]["readings"]
                 self._collection.create_index([("user_id", 1), ("received_at", -1)])
                 self._mongo_enabled = True
+                logger.info("MongoDB connected for readings persistence")
             except Exception:
                 self._mongo_enabled = False
                 self._mongo_failed = True
+                logger.exception("MongoDB connection failed; falling back to in-memory storage")
 
         self._worker.start()
 
     def record(self, user_id: str, reading: Reading) -> None:
-        document = dict(reading)
+        document = _json_safe(dict(reading))
         document["user_id"] = user_id
         document["persisted_at"] = _utc_now()
 
@@ -60,21 +81,22 @@ class ReadingRepository:
     def latest(self, user_id: str) -> Reading | None:
         with self._lock:
             latest_document = self._latest.get(user_id)
-            return dict(latest_document) if latest_document is not None else None
+            return _json_safe(dict(latest_document)) if latest_document is not None else None
 
     def list_readings(self, user_id: str, limit: int = 1000, prefer_mongo: bool = True) -> list[Reading]:
         if prefer_mongo and self._mongo_enabled and not self._mongo_failed and self._collection is not None:
             try:
-                cursor = self._collection.find({"user_id": user_id}, {"_id": 0}).sort("timestamp_ms", -1).limit(limit)
-                documents = [dict(item) for item in cursor]
+                cursor = self._collection.find({"user_id": user_id}).sort("timestamp_ms", -1).limit(limit)
+                documents = [_json_safe(dict(item)) for item in cursor]
                 documents.reverse()
                 if documents:
                     return documents
             except Exception:
                 self._mongo_failed = True
+                logger.exception("MongoDB read failed; switching to in-memory fallback")
 
         with self._lock:
-            return [dict(item) for item in list(self._memory[user_id])[-limit:]]
+            return [_json_safe(dict(item)) for item in list(self._memory[user_id])[-limit:]]
 
     def stop(self) -> None:
         self._stop_event.set()
@@ -101,6 +123,7 @@ class ReadingRepository:
                     self._collection.insert_many(batch, ordered=False)
                 except Exception:
                     self._mongo_failed = True
+                    logger.exception("MongoDB write failed; switching to in-memory fallback")
 
             batch.clear()
             last_flush = time.monotonic()

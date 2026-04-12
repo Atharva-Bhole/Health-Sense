@@ -2,9 +2,12 @@ from __future__ import annotations
 
 import os
 import sys
+import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
+
+from dotenv import load_dotenv
 
 if __package__ in {None, ""}:
     project_root = Path(__file__).resolve().parent.parent
@@ -25,7 +28,11 @@ from backend.services.model_service import ModelService
 from backend.services.mongo_repository import ReadingRepository
 from backend.services.pipeline import DataPipeline
 from backend.serial_service import SerialStreamService
+from backend.services.report_service import router as report_router
 
+logger = logging.getLogger(__name__)
+backend_dir = Path(__file__).resolve().parent
+load_dotenv(backend_dir / ".env")
 DEFAULT_USER_ID = os.getenv("DEFAULT_USER_ID", "single-user")
 
 
@@ -33,6 +40,10 @@ DEFAULT_USER_ID = os.getenv("DEFAULT_USER_ID", "single-user")
 async def lifespan(app: FastAPI):
     mongo_uri = os.getenv("MONGODB_URI")
     repository = ReadingRepository(mongo_uri=mongo_uri, db_name=os.getenv("MONGODB_DB", "smart_health_checkup"))
+    if mongo_uri:
+        logger.info("MONGODB_URI detected; MongoDB persistence path enabled")
+    else:
+        logger.warning("MONGODB_URI not found; running with in-memory storage only")
     analytics = AnalyticsService()
     aggregation = AggregationService()
     model_service = ModelService()
@@ -87,6 +98,6 @@ app.add_middleware(
 
 app.include_router(data_router)
 app.include_router(testing_router)
-
+app.include_router(report_router)
 
 
